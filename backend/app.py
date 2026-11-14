@@ -5,10 +5,16 @@ import os
 from db import get_db, init_db
 import ollama
 from datetime import date
+import random
+from auth import register_auth, make_token # token auth lives in auth.py
 
 app = Flask(__name__)
 CORS(app)
+register_auth(app) # checks the token on every route except /login and /register (see auth.py)
 init_db()
+
+# random topic added to the prompt so the model doesn't keep landing on the same idea
+THEMES = ["food", "travel", "childhood", "movies", "superpowers", "money", "music", "dreams", "school", "embarrassing moments", "animals", "technology", "friendship", "sports", "the future"]
 
 # ! daily question updater (HELPERFUNCTION FOR DAILY QUESTION ROUTE)
 def update_daily_question():
@@ -24,23 +30,38 @@ def update_daily_question():
         if (stored_question): # * if it has
             return stored_question[0] #  Extracts the string from the database array.
             
-        try: # else, generate it using ollama
-            response = ollama.chat(
-                model='llama3.2',
-                messages=[{
-                    'role': 'system',
-                    'content': 'You generate engaging daily icebreaker questions for close friends. Keep it under 15 words. Make it unique.'
-                }, {
-                    'role': 'user',
-                    'content': f'Give me one fun daily question for today, {today_str}.' # * Added today_str so Ollama knows the date changed? cuz llms are deterministic this is but a test.
-                }],
-                options={
-                    'temperature': 0.8 # * Added temperature for creativity so it doesn't repeat the same thing, which was happening...
-                }
-            )
-            question = response['message']['content'].strip()
-        except Exception:
+        # * NEW: every question used before (the /daily route blocks repeats by text) and the last 14 to show the model
+        cursor.execute('SELECT question FROM "daily_question" UNION SELECT question FROM "answers";')
+        used = {row[0].lower() for row in cursor.fetchall()}
+        cursor.execute('SELECT question FROM "daily_question" ORDER BY question_date DESC LIMIT 14;')
+        recent = '; '.join(row[0] for row in cursor.fetchall())
+
+        question = None
+        for _ in range(3): # NEW: up to 3 tries to get a question nobody has used before
+            try: # else, generate it using ollama
+                response = ollama.chat(
+                    model='llama3.2',
+                    messages=[{
+                        'role': 'system',
+                        'content': 'You generate engaging daily icebreaker questions for close friends. Keep it under 15 words. Make it unique.'
+                    }, {
+                        'role': 'user',
+                        'content': f'Give me one fun daily question for today, {today_str}. Theme: {random.choice(THEMES)}. Do not repeat or rephrase any of these: {recent}' # * Added today_str so Ollama knows the date changed? cuz llms are deterministic this is but a test.
+                    }],
+                    options={
+                        'temperature': 0.8 # * Added temperature for creativity so it doesn't repeat the same thing, which was happening...
+                    }
+                )
+                candidate = response['message']['content'].strip().strip('"\u201c\u201d') # NEW: the model wraps its answer in quotes, remove them
+                if candidate and candidate.lower() not in used:
+                    question = candidate
+                    break
+            except Exception:
+                break # ollama is down, retrying won't help
+        if not question:
             question = "What is on your mind today?" # fall back question.
+            if question.lower() in used: # NEW: the fallback must not repeat either
+                question += f" ({today_str})"
             
         try: # then, save the question into the questions table, associated to the date
             cursor.execute(
@@ -117,7 +138,7 @@ def login():
         user_id = user[0] # first index is the id
         hashed_password = user[1] # second is the pass hash
         if (check_password_hash(hashed_password, password)): # we use chck password hash to see if it matches the current recieved
-            return jsonify({"message": "Login sucessfull", "User": user_id}), 200
+            return jsonify({"message": "Login sucessfull", "User": user_id, "token": make_token(user_id)}), 200 # token proves who you are on later requests
         else:
             return jsonify({"error": "password did not match the user's"}), 401
     except Exception as e:
@@ -405,4 +426,4 @@ def get_friends_answers():
 
 if __name__ == "__main__":
     print("empezando tiooooo arriba...")
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1") # debug is now OFF unless FLASK_DEBUG=1 is set (only for local dev)
