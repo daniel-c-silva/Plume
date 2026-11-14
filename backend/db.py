@@ -1,11 +1,15 @@
+import os
 import psycopg2
+from dotenv import load_dotenv
+
+load_dotenv()  # * read .env into os.environ
 
 DB_config = {
-    "database": "plume_db",
-    "user": "postgres",       # Must be "user", NOT "username"
-    "password": "1234",
-    "host": "localhost",      # Must be "host", NOT "server"
-    "port": "5433"            # Remove "name" and "Driver" completely
+    "database": os.environ["DB_NAME"],
+    "user": os.environ["DB_USER"],
+    "password": os.environ["DB_PASSWORD"],
+    "host": os.environ["DB_HOST"],
+    "port": os.environ["DB_PORT"],
 }
 
 
