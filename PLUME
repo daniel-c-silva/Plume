@@ -1,0 +1,21 @@
+#!/bin/bash
+BASE="$HOME/Desktop/ProjectsVSCode/working-on/Plume_rep"
+
+# Start backend in background
+cd "$BASE/backend" && python3 app.py > /dev/null 2>&1 &
+BACKEND_PID=$!
+
+# Start frontend in background
+cd "$BASE/frontend/Plume/src" && npm run dev > /dev/null 2>&1 &
+FRONTEND_PID=$!
+
+# Automatically kill backend and frontend when window.py closes
+cleanup() {
+  kill $BACKEND_PID $FRONTEND_PID 2>/dev/null
+  pkill -f "app.py" 2>/dev/null
+  pkill -f "npm run dev" 2>/dev/null
+}
+trap cleanup EXIT
+
+# Launch the main app window (script waits until close the window)
+cd "$BASE" && python3 window.py

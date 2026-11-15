@@ -1,7 +1,7 @@
 import os
 import webview
 
-# * set to False after you've run `npm run build`
+# * set to False after run `npm run build`
 DEV = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
