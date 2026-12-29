@@ -19,9 +19,9 @@ jobs:
         env:
           VITE_API_URL: https://macbook-air-de-daniel.tailaeda02.ts.net
       - run: |
-          pip install pywebview==5.3.1 pyinstaller
+          python -m pip install pywebview==5.3.1 pyinstaller
           python -c "import webview, pathlib; p = pathlib.Path(webview.__file__).parent / '__pyinstaller' / 'hook-webview.py'; p.write_text('datas = []\nbinaries = []\n' + p.read_text())"
-          pyinstaller -y --windowed --name Plume --add-data "frontend/Plume/dist:frontend/Plume/dist" window.py
+          python -m PyInstaller -y --windowed --name Plume --add-data "frontend/Plume/dist;frontend/Plume/dist" window.py
       - uses: actions/upload-artifact@v4
         with:
           name: Plume-Windows
