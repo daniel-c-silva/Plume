@@ -3,7 +3,8 @@
 //  2. sends the login token
 //  3. kicks user back to the login screen if the token is rejected
 const LOCAL = "http://127.0.0.1:5000"; // what the components currently hardcode
-const API = import.meta.env.VITE_API_URL || LOCAL;
+const PUBLIC = "https://macbook-air-de-daniel.tailaeda02.ts.net";
+const API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? LOCAL : PUBLIC);
 const originalFetch = window.fetch.bind(window);
 
 window.fetch = async (url, options = {}) => {
