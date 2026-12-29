@@ -88,6 +88,7 @@ def update_daily_question():
 
 # ! registration route
 @app.route('/register', methods=['POST'])
+@limiter.limit("10 per minute")
 def register_user():
     data = request.get_json() # get data from frontend
     username = data.get('username') # look for username and password
@@ -120,6 +121,7 @@ def register_user():
 
 # ! login route
 @app.route('/login', methods=['POST'])
+@limiter.limit("10 per minute")
 def login():
     data = request.get_json() # get data from forntend
     username = data.get('username') # look for username and password in data
