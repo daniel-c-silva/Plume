@@ -2,7 +2,7 @@ import os
 import webview
 
 # * set to False after run `npm run build`
-DEV = True
+DEV = False
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -11,7 +11,7 @@ if DEV:
 else:
     URL = os.path.join(HERE, "frontend", "Plume", "dist", "index.html")
 
-STORAGE = os.path.join(HERE, ".plume-data")  # keeps localStorage between runs
+STORAGE = os.path.expanduser("~/.plume-data")   # keeps localStorage between runs
 
 webview.create_window("Plume", URL, width=420, height=760, min_size=(360, 600))
 webview.start(private_mode=False, storage_path=STORAGE, http_server=True)
