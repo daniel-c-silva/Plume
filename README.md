@@ -50,7 +50,7 @@ npm run dev
 
   What I can conclude form this project:
 
-I was inspired by Locket and similar projects that use a daily mechanic to interact with friends. As an "archive guy," I figured seeing what my friends and I had to say on the same subject every day would be interesting.
+I was inspired by Locket and similar projects that use a daily mechanic to interact with friends. As an "archive guy", I figured seeing what my friends and I had to say on the same subject every day would be interesting.
 
 I tried building it, and at first, it was smooth sailing - just basic POST requests where you type something and it gets stored.
 
