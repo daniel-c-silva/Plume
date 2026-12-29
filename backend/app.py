@@ -7,8 +7,10 @@ import ollama
 from datetime import date
 import random
 from auth import register_auth, make_token # token auth lives in auth.py
+from flask_limiter import Limiter
 
 app = Flask(__name__)
+limiter = Limiter(lambda: request.remote_addr, app=app)
 CORS(app)
 register_auth(app) # checks the token on every route except /login and /register (see auth.py)
 init_db()
