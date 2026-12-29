@@ -1,0 +1,28 @@
+name: Windows build
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install && npm run build
+        working-directory: frontend/Plume
+        env:
+          VITE_API_URL: https://macbook-air-de-daniel.tailaeda02.ts.net
+      - run: |
+          pip install pywebview==5.3.1 pyinstaller
+          python -c "import webview, pathlib; p = pathlib.Path(webview.__file__).parent / '__pyinstaller' / 'hook-webview.py'; p.write_text('datas = []\nbinaries = []\n' + p.read_text())"
+          pyinstaller -y --windowed --name Plume --add-data "frontend/Plume/dist:frontend/Plume/dist" window.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Plume-Windows
+          path: dist/Plume
