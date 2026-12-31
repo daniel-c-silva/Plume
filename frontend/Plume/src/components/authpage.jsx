@@ -20,14 +20,23 @@ export default function Authpage()
     const   handleSubmit = async (currentVal) => {
         currentVal.preventDefault();
 
+        let response;
         try
         {
-            const   response = await fetch('http://127.0.0.1:5000/login', {
+            response = await fetch('http://127.0.0.1:5000/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({username, password}),
             });
+        }
+        catch
+        {
+            setMessage('server must be offline :(');
+            return;
+        }
 
+        try
+        {
             const   data = await response.json();
 
             if (data.User)
@@ -37,7 +46,7 @@ export default function Authpage()
         }
         catch
         {
-            setMessage('Could not reach the server');
+            setMessage('Login failed');
         }
     }
 
