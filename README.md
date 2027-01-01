@@ -1,4 +1,7 @@
 # Plume
+
+> **⚠️ Maintainer Notice:** currently offline with no internet connection until **January 5 at 1:00 PM UTC**. Issues, pull requests, and any server interruptions will not be addressed until I return.
+
 ## Social App that allows friends to answer daily questions together and keep an archive of their answers.
 ![Plume Demo](frontend/Plume/src/assets/media/PlumeDemo.gif)
 
